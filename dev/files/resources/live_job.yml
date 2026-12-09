@@ -1,14 +1,13 @@
-resources:
-  jobs:
-    stock_live_job:
-      name: stock_live_job
-
-      # Runs at 18:30 New York time, Monday-Friday, after the regular US market close.
-      # Databricks development mode may pause schedules automatically; enable in deployed test/prod targets.
-      schedule:
-        quartz_cron_expression: "0 30 18 ? * MON-FRI"
-        timezone_id: America/New_York
-        pause_status: UNPAUSED
+environments:
+        - environment_key: stock_env
+          spec:
+            dependencies:
+              - xgboost==2.1.4
+              - lightgbm==4.5.0
+              - catboost==1.2.8
+              - yfinance
+              - databricks-feature-engineering
+            environment_version: "2"
 
       tasks:
         - task_key: ingest_live_data
@@ -30,6 +29,7 @@ resources:
         - task_key: batch_inference
           depends_on:
             - task_key: build_features
+          environment_key: stock_env        # <-- ADD THIS LINE
           notebook_task:
             notebook_path: ../src/batch_inference.ipynb
             base_parameters:
