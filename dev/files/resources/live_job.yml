@@ -1,4 +1,9 @@
-environments:
+resources:
+  jobs:
+    stock_live_job:
+      name: stock_live_job
+
+      environments:
         - environment_key: stock_env
           spec:
             dependencies:
@@ -25,17 +30,17 @@ environments:
               catalog: ${var.catalog}
               bronze_schema: ${var.schema}
 
-        # Predict the next trading day for every fresh symbol with the champion model
+        # Predict the next trading day for every fresh symbol
         - task_key: batch_inference
           depends_on:
             - task_key: build_features
-          environment_key: stock_env        # <-- ADD THIS LINE
+          environment_key: stock_env
           notebook_task:
             notebook_path: ../src/batch_inference.ipynb
             base_parameters:
               catalog: ${var.catalog}
 
-        # back-fill yesterday's real close -> refresh monitor -> drift check -> (optional) retrain
+        # Run monitoring
         - task_key: run_monitoring
           depends_on:
             - task_key: batch_inference
